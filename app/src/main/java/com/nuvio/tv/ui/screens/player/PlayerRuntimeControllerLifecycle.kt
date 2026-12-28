@@ -76,6 +76,7 @@ internal fun PlayerRuntimeController.releasePlayer(
     seekSourceLogJob = null
     frameRateProbeJob?.cancel()
     cancelAfrPreflight()
+    cancelDebridWait()
     hideStreamSourceIndicatorJob?.cancel()
     hideStreamSourceIndicatorJob = null
     _uiState.update {

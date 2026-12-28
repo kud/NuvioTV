@@ -403,6 +403,8 @@ fun PlayerScreen(
             } else {
                 viewModel.onEvent(PlayerEvent.OnDismissSourcesPanel)
             }
+        } else if (uiState.debridWait != null) {
+            exitPlayer()
         } else if (uiState.showChaptersPanel) {
             viewModel.onEvent(PlayerEvent.OnDismissChaptersPanel)
         } else if (uiState.showEpisodesPanel) {
@@ -872,7 +874,8 @@ fun PlayerScreen(
                         shouldConfirmNextEpisodeOnEnd ||
                         uiState.postPlayMode is PostPlayMode.StillWatching ||
                         postPlayRecommendationState.isVisible ||
-                        uiState.error != null
+                        uiState.error != null ||
+                        uiState.debridWait != null
                 if (panelOrDialogOpen) return@onKeyEvent false
 
                 if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_UP) {
@@ -1099,6 +1102,7 @@ fun PlayerScreen(
             !uiState.showMoreDialog &&
             !uiState.isLive
         val playerControlsVisible = uiState.showControls && uiState.error == null &&
+            uiState.debridWait == null &&
             !uiState.showLoadingOverlay && !uiState.showPauseOverlay &&
             !uiState.showStreamInfoOverlay &&
             !uiState.showSubtitleStylePanel &&
@@ -1311,6 +1315,18 @@ fun PlayerScreen(
                 .fillMaxSize()
                 .zIndex(2f)
         )
+
+        val debridWait = uiState.debridWait
+        if (debridWait != null && !uiState.showSourcesPanel && uiState.error == null) {
+            DebridWaitOverlay(
+                state = debridWait,
+                backdropUrl = uiState.backdrop,
+                maxWaitMinutes = (DebridWaitRetryPolicy.DEFAULT_MAX_TOTAL_WAIT_MS / 60_000L).toInt(),
+                onRetry = { viewModel.onEvent(PlayerEvent.OnRetryDebridWait) },
+                onPickSource = { viewModel.onEvent(PlayerEvent.OnShowSourcesPanel) },
+                modifier = Modifier.zIndex(2.3f)
+            )
+        }
 
         if (uiState.playbackIssueReportsEnabled &&
             uiState.showLoadingOverlay &&

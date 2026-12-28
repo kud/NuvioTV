@@ -252,6 +252,7 @@ internal fun PlayerRuntimeController.pauseForLifecycle() {
     }
     // Mark we're in background so onPlayerError can defer recovery to onResume.
     isInBackground = true
+    pauseDebridWaitForLifecycle()
 
     // Release the session while backgrounded so Bluetooth controls cannot resume playback.
     releaseMediaSession()
@@ -311,6 +312,7 @@ internal fun isAppBackgroundStop(
 
 internal fun PlayerRuntimeController.resumeForLifecycle() {
     isInBackground = false
+    resumeDebridWaitForLifecycle()
 
     // If the codec crashed while in background, the player was released to free
     // resources. Rebuild it now with the saved position so the user comes back
