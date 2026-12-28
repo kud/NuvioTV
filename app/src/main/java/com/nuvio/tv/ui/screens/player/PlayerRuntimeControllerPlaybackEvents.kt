@@ -2149,6 +2149,9 @@ fun PlayerRuntimeController.onEvent(
         PlayerEvent.OnDismissSourcesPanel -> {
             dismissSourcesPanel()
         }
+        PlayerEvent.OnRetryDebridWait -> {
+            retryDebridWaitNow()
+        }
         PlayerEvent.OnShowPartyPanel -> {
             showPartyPanel()
         }

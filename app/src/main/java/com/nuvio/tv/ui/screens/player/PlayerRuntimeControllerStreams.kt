@@ -716,6 +716,10 @@ private fun PlayerRuntimeController.persistBingeGroup(bingeGroup: String?, filen
  * only among streams already in memory: a search started here would compete with playback.
  */
 internal fun PlayerRuntimeController.handleStreamRedirect(requestedUrl: String, resolvedUrl: String) {
+    DebridPlaceholder.classify(resolvedUrl)?.let { reason ->
+        scope.launch { holdPlaybackOnDebridPlaceholderRedirect(requestedUrl, reason) }
+        return
+    }
     scope.launch {
         if (requestedUrl != currentStreamUrl) return@launch
         val addonName = currentAddonName

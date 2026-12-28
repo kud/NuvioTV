@@ -95,6 +95,8 @@ data class PlayerUiState(
     val loadingProgress: Float? = null,
     val loadingIssueReportVisible: Boolean = false,
     val loadingIssueElapsedMs: Long = 0L,
+    /** Set while playback is held because the debrid add-on answered with a status clip. */
+    val debridWait: DebridWaitUiState? = null,
     val pauseOverlayEnabled: Boolean = true,
     val osdClockEnabled: Boolean = true,
     val transparentLetterbox: Boolean = false,
@@ -357,6 +359,18 @@ data class SubtitleSyncCue(
     val text: String
 )
 
+/**
+ * The debrid wait screen. Times are [android.os.SystemClock.elapsedRealtime] values so the screen
+ * can count without the controller pushing a state every second.
+ */
+data class DebridWaitUiState(
+    val reason: DebridPlaceholderReason,
+    val startedAtElapsedMs: Long,
+    val nextCheckAtElapsedMs: Long? = null,
+    val isChecking: Boolean = false,
+    val timedOut: Boolean = false
+)
+
 sealed class PlayerEvent {
     data object OnPlayPause : PlayerEvent()
     data class OnSetPlaybackPaused(val paused: Boolean) : PlayerEvent()
@@ -413,6 +427,7 @@ sealed class PlayerEvent {
     data class OnEpisodeStreamSelected(val stream: Stream) : PlayerEvent()
     data object OnShowSourcesPanel : PlayerEvent()
     data object OnDismissSourcesPanel : PlayerEvent()
+    data object OnRetryDebridWait : PlayerEvent()
     data object OnShowPartyPanel : PlayerEvent()
     data object OnDismissPartyPanel : PlayerEvent()
     data object OnReloadSourceStreams : PlayerEvent()

@@ -289,6 +289,15 @@ class PlayerRuntimeController(
     internal var sourceFallbackJob: Job? = null
     internal var sourceStartupTimeoutJob: Job? = null
 
+    /** Debrid resolve url already checked for a status clip, so a rebuild opens it without asking again. */
+    internal var debridPlaceholderCheckedUrl: String? = null
+    /** The start held while the debrid service downloads the release; set only while waiting. */
+    internal var debridWaitRequest: DebridWaitRequest? = null
+    internal var debridWaitJob: Job? = null
+    internal var debridWaitAttempts: Int = 0
+    internal var debridWaitBudgetStartedAtMs: Long = 0L
+    internal val debridWaitRetryPolicy = DebridWaitRetryPolicy()
+
     fun getCurrentStreamUrl(): String = currentStreamUrl
     fun getCurrentHeaders(): Map<String, String> = currentHeaders
 

@@ -202,6 +202,8 @@ internal fun PlayerRuntimeController.initializePlayer(
     }
     mpvMediaLoadPrepared = false
     styledSubtitles.clear()
+    // A start for any stream replaces a wait still held for an earlier one.
+    cancelDebridWait()
     val afrPreflightToken = afrPreflightGate.token()
 
     scope.launch {
@@ -225,6 +227,22 @@ internal fun PlayerRuntimeController.initializePlayer(
             }
             resetLoadingOverlayForNewStream()
             _uiState.update { it.copy(canPlayWithoutAudio = false) }
+            // Before any engine exists, so a debrid status clip is never shown, by ExoPlayer or mpv.
+            val debridPlaceholder = findDebridPlaceholderBeforeStart(url, headers)
+            if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
+            if (debridPlaceholder != null) {
+                enterDebridWait(
+                    request = DebridWaitRequest(
+                        url = url,
+                        headers = headers,
+                        overrideInternalPlayerEngine = overrideInternalPlayerEngine,
+                        allowEngineFailover = allowEngineFailover,
+                        startPaused = startPaused
+                    ),
+                    reason = debridPlaceholder
+                )
+                return@launch
+            }
             if (startPaused) {
                 userPausedManually = true
                 shouldEnforceAutoplayOnFirstReady = false
